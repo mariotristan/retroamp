@@ -70,7 +70,7 @@ The palettes are inspired by these editor themes. They are dark-only, matching R
 
 ## Product site
 
-The product page lives in `docs/`, ready for GitHub Pages from the `main` branch's `/docs` folder. It isn't published while the repository is private. Its screenshots are real Retroamp window captures, with song, artist, playlist and account names pixelated for privacy.
+The [product page](https://mariotristan.github.io/retroamp/) lives in `docs/`. Its screenshots capture Retroamp's interface in an isolated demo with fictional track, artist and playlist data; they do not show live playback or audio.
 
 ## Build and run
 
