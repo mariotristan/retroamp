@@ -50,6 +50,8 @@ On first use, macOS asks for audio-recording permission. You can review it later
 
 No placeholder or simulated levels are ever drawn.
 
+The SIGNAL panel's **STYLE** menu selects **Bars**, **Wave**, **Dots** or **Combined** and remembers the choice across launches (`RetroampSignalStyle`). Combined overlays translucent bars, a spectrum line and foreground-colored dots at the same measured levels. Every style uses the same 16 audio-derived frequency bands and the active theme. Wave connects the spectrum levels; it is **not** a time-domain waveform. During silence all styles show a flat baseline, with no residual levels or autonomous animation. Connecting, missing-audio and capture-error messages remain visible instead of a visualization. Existing saved Bars, Wave and Dots choices remain valid.
+
 On launch, Retroamp confirms its Spotify link by reading track metadata and writing Spotify's current volume value back unchanged. The check does not alter playback or volume.
 
 ## Themes
@@ -66,7 +68,22 @@ Choose a color theme from the **THEME** menu in the header or from **Theme** in 
 | Tokyo Night | Blue `#7AA2F7` | Orange `#FF9E64` for warnings |
 | One Dark | Green `#98C379` | Yellow `#E5C07B` for warnings |
 
-The palettes are inspired by these editor themes. They are dark-only, matching Retroamp's dark player look. Each theme sets the background, panel gradient, accent (titles, meters, highlights and the play button), text on the accent, foreground, warning and recessed-display colors. All palettes meet WCAG contrast of at least 4.5:1 for the accent and warning text and for text on the accent, and at least 7:1 for primary text, measured on every panel shade. Dimmed secondary text gets its opacity raised per theme so it stays as legible as it is in Classic. Themes change colors only, never controls or behavior.
+These seven original palettes remain available under **Retroamp originals**, with their existing stored IDs unchanged. They are dark-only. They meet WCAG contrast of at least 4.5:1 for accent and warning text and for text on the accent, and at least 7:1 for primary text, measured on every panel shade.
+
+Retroamp also includes all **60 supplied terminal themes**, with their exact key, name, slug, group, badge, dark flag, background, foreground, cursor, selection and 16 ANSI colors. Both the header's **THEME** menu and the menu-bar **Theme** menu group the full set:
+
+| Group | Themes |
+|---|---|
+| Everyday | 4 |
+| Just for fun | 36 |
+| LATAM holidays | 9 |
+| US holidays | 11 |
+
+The terminal background maps directly to the canvas, foreground to primary text, cursor to interactive highlights and selection to the selected playlist row. Panels and display wells blend a small amount of foreground into the canvas. ANSI yellow supplies warnings, green supplies connection/live status, and red supplies capture errors; the more contrasting normal or bright variant is used. Text on accent and selection fills uses black or white, whichever is more readable. Dimmed secondary text gets its opacity raised per theme. The supplied colors are not changed, so the original palettes' contrast guarantees do **not** extend to every terminal theme.
+
+The `dark` flag selects native dark or light control styling. Theme choice persists across launches. Theme display names omit “Slalom”; the original catalog names and metadata remain intact. Imported themes use `terminal:<key>` storage IDs to avoid replacing originals with the same display name (for example the Dracula choices in different groups). Themes change presentation only, never playback or app structure.
+
+`Sources/Retroamp/TerminalThemeCatalog.swift` is generated data. To reimport the supplied catalog, run `python3 scripts/import-terminal-themes.py /path/to/terminal-themes/themes.js`; the importer validates every entry and preserves all its values.
 
 ## Product site
 
@@ -102,7 +119,7 @@ The tests never touch real Spotify, the network, the Keychain service the app us
 
 The PKCE loopback test binds a local port starting at 43951.
 
-Measured line coverage is about 93% (3,556 lines; region coverage about 90%). The exact figure varies by a few lines between runs because some paths depend on polling timing. Still untested:
+Measured line coverage is about 92% (about 3,800 instrumented lines after the theme and signal-style expansion; region coverage about 90%). The generated catalog contains constants rather than instrumented executable lines; its full field-by-field equality to the supplied catalog was checked separately. The exact figure varies by a few lines between runs because some paths depend on polling timing. Still untested:
 
 - `RetroampApp.swift`, the `@main` app scene and window setup, which can't run inside a test process.
 - Core Audio process-tap creation and the real-time IO callback in `SpotifyAudioTap.swift` (about 69% covered). These need the macOS audio-capture permission and a live Spotify process.

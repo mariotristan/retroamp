@@ -12,14 +12,14 @@ import Testing
         (.unsupportedOS, "UNSUPPORTED", true, false),
         (.failed("boom"), "CAPTURE ERROR", true, false),
     ])
-    func statusText(status: AudioVisualizerModel.Status, title: String, isProblem: Bool, showsBars: Bool) {
+    func statusText(status: AudioVisualizerModel.Status, title: String, isProblem: Bool, showsSpectrum: Bool) {
         let p = SignalPresentation(status: status, levelDBFS: -12.4)
         #expect(p.title == title)
         #expect(p.isProblem == isProblem)
-        #expect(p.showsBars == showsBars)
+        #expect(p.showsSpectrum == showsSpectrum)
         #expect(p.isLive == (status == .live))
-        #expect(p.detail.isEmpty == showsBars)
-        #expect(p.levelText == (showsBars ? "-12 dBFS" : "— dBFS"))
+        #expect(p.detail.isEmpty == showsSpectrum)
+        #expect(p.levelText == (showsSpectrum ? "-12 dBFS" : "— dBFS"))
     }
 
     @Test func failureDetailIsTheRealMessage() {

@@ -9,8 +9,8 @@ import Testing
         #expect(RetroampTheme(storedValue: nil) == .classic)
     }
 
-    @Test(arguments: RetroampTheme.allCases)
-    func paletteIsReadable(_ theme: RetroampTheme) {
+    @Test(arguments: BuiltInTheme.allCases)
+    func paletteIsReadable(_ theme: BuiltInTheme) {
         let p = theme.palette
         #expect(!theme.displayName.isEmpty)
         #expect(theme.id == theme.rawValue)
@@ -25,6 +25,51 @@ import Testing
 
     @Test func classicNeedsNoDimScaling() {
         #expect(abs(Palette(theme: RetroampTheme.classic.palette).dimScale - 1) < 0.01)
+    }
+
+    @Test(arguments: RetroampTheme.allCases)
+    func selectionSurvivesDefaultsRoundTrip(_ theme: RetroampTheme) throws {
+        let domain = "RetroampThemeTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: domain))
+        defer { defaults.removePersistentDomain(forName: domain) }
+        defaults.set(theme.rawValue, forKey: RetroampTheme.storageKey)
+        #expect(RetroampTheme(storedValue: defaults.string(forKey: RetroampTheme.storageKey)) == theme)
+        #expect(RetroampTheme.groups.contains(theme.group))
+    }
+
+    @Test func importedNamesDoNotReplaceOriginalThemes() throws {
+        let imported = try #require(RetroampTheme(rawValue: "terminal:dracula"))
+        #expect(imported != .dracula)
+        #expect(imported.displayName == "Dracula")
+        #expect(imported.terminal?.name == "Slalom Dracula")
+        #expect(RetroampTheme.dracula.displayName == "Dracula")
+        #expect(RetroampTheme(rawValue: "terminal:unknown") == nil)
+    }
+
+    @Test func themeDisplayNamesRemoveEveryBrandToken() {
+        #expect(TerminalTheme.displayName(for: "Slalom Dark Blue") == "Dark Blue")
+        #expect(TerminalTheme.displayName(for: "Slalom Slalom Dark Blue") == "Dark Blue")
+        #expect(TerminalTheme.displayName(for: "Slalom Día de Muertos") == "Día de Muertos")
+        #expect(RetroampTheme.allCases.allSatisfy { !$0.displayName.contains("Slalom") })
+    }
+
+    @Test(arguments: TerminalTheme.all)
+    func terminalColorsMapToAppRoles(_ terminal: TerminalTheme) throws {
+        let theme = try #require(RetroampTheme(rawValue: "terminal:\(terminal.key)"))
+        let palette = theme.palette
+        #expect(palette.background == RGB(hexString: terminal.background))
+        #expect(palette.text == RGB(hexString: terminal.foreground))
+        #expect(palette.accent == RGB(hexString: terminal.cursor))
+        #expect(palette.selection == RGB(hexString: terminal.selection))
+        #expect(palette.onAccent.contrast(with: palette.accent) >= 4.5)
+        #expect(palette.onSelection.contrast(with: palette.selection) >= 4.5)
+        #expect(theme.isDark == terminal.dark)
+        #expect(theme.group == terminal.group)
+        #expect(theme.badge == terminal.badge)
+        #expect([terminal.ansi[3], terminal.ansi[11]].map(RGB.init(hexString:)).contains(palette.warning))
+        #expect([terminal.ansi[2], terminal.ansi[10]].map(RGB.init(hexString:)).contains(palette.success))
+        #expect([terminal.ansi[1], terminal.ansi[9]].map(RGB.init(hexString:)).contains(palette.error))
+        #expect(Palette(theme: palette).dimScale.isFinite)
     }
 
     @Test func colorMath() {

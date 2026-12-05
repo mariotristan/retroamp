@@ -7,7 +7,7 @@ struct SignalPresentation: Equatable {
 
     var isLive: Bool { status == .live }
 
-    var showsBars: Bool { status == .live || status == .silent }
+    var showsSpectrum: Bool { status == .live || status == .silent }
 
     var isProblem: Bool {
         switch status {
@@ -40,7 +40,7 @@ struct SignalPresentation: Equatable {
     }
 
     var levelText: String {
-        guard showsBars, levelDBFS.isFinite, levelDBFS > -100 else {
+        guard showsSpectrum, levelDBFS.isFinite, levelDBFS > -100 else {
             return "— dBFS"
         }
         return String(format: "%.0f dBFS", levelDBFS)

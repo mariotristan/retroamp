@@ -8,6 +8,7 @@ struct ContentView: View {
     @State private var showingWebSetup = false
     @State private var volume = 60.0
     @AppStorage(RetroampTheme.storageKey) private var themeID = RetroampTheme.classic.rawValue
+    @AppStorage(SignalStyle.storageKey) private var signalStyleID = SignalStyle.bars.rawValue
 
     init(
         spotify: @autoclosure @escaping () -> SpotifyController = SpotifyController(),
@@ -21,6 +22,7 @@ struct ContentView: View {
 
     private var theme: RetroampTheme { RetroampTheme(storedValue: themeID) }
     private var palette: Palette { Palette(theme: theme.palette) }
+    private var signalStyle: SignalStyle { SignalStyle(storedValue: signalStyleID) }
     private static let themeLogger = Logger(subsystem: "com.retroamp.app", category: "Theme")
 
     private var isPlaying: Bool {
@@ -43,6 +45,7 @@ struct ContentView: View {
         }
         .environment(\.palette, palette)
         .tint(palette.accent)
+        .preferredColorScheme(theme.isDark ? .dark : .light)
         .task(id: theme) {
             Self.themeLogger.info("Theme applied: \(theme.rawValue, privacy: .public)")
         }
@@ -85,7 +88,7 @@ struct ContentView: View {
 
             HStack(spacing: 6) {
                 Circle()
-                    .fill(spotify.hasConnection ? palette.accent : palette.warning)
+                    .fill(spotify.hasConnection ? palette.success : palette.warning)
                     .frame(width: 6, height: 6)
                 Text(spotify.hasConnection ? "LINK OK" : "CHECK LINK")
                     .font(.system(size: 9, weight: .bold, design: .monospaced))
@@ -101,22 +104,19 @@ struct ContentView: View {
 
     private var themePicker: some View {
         Menu {
-            Picker("Theme", selection: $themeID) {
-                ForEach(RetroampTheme.allCases) { option in
-                    Text(option.displayName).tag(option.rawValue)
-                }
-            }
-            .pickerStyle(.inline)
+            ThemePicker(selection: $themeID)
         } label: {
             Text("THEME: \(theme.displayName.uppercased())")
                 .font(.system(size: 8, weight: .bold, design: .monospaced))
                 .tracking(0.4)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: 160)
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.visible)
-        .fixedSize()
         .foregroundStyle(palette.dim(0.75))
-        .help("Choose a color theme. Your choice is remembered across launches.")
+        .help("Choose a color theme. Current theme: \(theme.menuTitle). Your choice is remembered across launches.")
     }
 
     private var playerPanel: some View {
@@ -201,7 +201,7 @@ struct ContentView: View {
                 PanelLabel("SIGNAL")
                 Text(signal.title)
                     .font(.system(size: 8, weight: .bold, design: .monospaced))
-                    .foregroundStyle(signal.isLive ? palette.accent : signal.isProblem ? palette.warning : palette.dim(0.42))
+                    .foregroundStyle(signal.isLive ? palette.success : signal.isProblem ? palette.error : palette.dim(0.42))
                 Text(signal.levelText)
                     .font(.system(size: 8, weight: .medium, design: .monospaced))
                     .monospacedDigit()
@@ -209,26 +209,8 @@ struct ContentView: View {
             }
             .frame(width: 92, alignment: .leading)
 
-            if signal.showsBars {
-                GeometryReader { geometry in
-                    HStack(alignment: .bottom, spacing: 3) {
-                        ForEach(Array(visualizer.bands.enumerated()), id: \.offset) { _, level in
-                            RoundedRectangle(cornerRadius: 1)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [palette.accent, palette.accent.opacity(0.35)],
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-                                .frame(maxWidth: .infinity)
-                                .frame(height: max(1, geometry.size.height * CGFloat(level)))
-                        }
-                    }
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-                }
-                .background(palette.well.opacity(0.3), in: RoundedRectangle(cornerRadius: 4))
-                .accessibilityLabel("Live Spotify audio spectrum")
+            if signal.showsSpectrum {
+                SignalVisualization(style: signalStyle, bands: visualizer.bands, isLive: signal.isLive)
             } else {
                 Text(signal.detail)
                     .font(.system(size: 8, weight: .medium, design: .monospaced))
@@ -239,12 +221,29 @@ struct ContentView: View {
                     .background(palette.well.opacity(0.3), in: RoundedRectangle(cornerRadius: 4))
             }
 
-            Text("40 Hz–16 kHz\nANALYZER ONLY")
-                .font(.system(size: 8, weight: .medium, design: .monospaced))
-                .lineSpacing(2)
-                .multilineTextAlignment(.trailing)
-                .foregroundStyle(palette.dim(0.32))
-                .frame(width: 76, alignment: .trailing)
+            VStack(alignment: .trailing, spacing: 4) {
+                Menu {
+                    Picker("Signal style", selection: $signalStyleID) {
+                        ForEach(SignalStyle.allCases) { style in
+                            Text(style.displayName).tag(style.rawValue)
+                        }
+                    }
+                    .pickerStyle(.inline)
+                } label: {
+                    Text("STYLE: \(signalStyle.displayName.uppercased())")
+                        .font(.system(size: 8, weight: .bold, design: .monospaced))
+                        .tracking(0.3)
+                }
+                .menuStyle(.borderlessButton)
+                .menuIndicator(.visible)
+                .help("Choose bars, wave, dots or combined. All use the same measured frequency bands.")
+                Text("40 Hz–16 kHz\nANALYZER ONLY")
+                    .lineSpacing(2)
+                    .multilineTextAlignment(.trailing)
+            }
+            .font(.system(size: 7, weight: .medium, design: .monospaced))
+            .foregroundStyle(palette.dim(0.45))
+            .frame(width: 100, alignment: .trailing)
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 8)
@@ -367,24 +366,24 @@ struct ContentView: View {
                         } label: {
                             HStack(spacing: 8) {
                                 Text(PlaylistRows.numberText(entry, isStarting: isStarting))
-                                    .foregroundStyle(isCurrent ? palette.onAccent : palette.accent.opacity(isPlayable ? 0.7 : 0.3))
+                                    .foregroundStyle(isCurrent ? palette.onSelection : palette.accent.opacity(isPlayable ? 0.7 : 0.3))
                                     .frame(width: 30, alignment: .trailing)
                                 Text(entry.title)
-                                    .foregroundStyle(isCurrent ? palette.onAccent : palette.dim(isPlayable ? 0.85 : 0.35))
+                                    .foregroundStyle(isCurrent ? palette.onSelection : palette.dim(isPlayable ? 0.85 : 0.35))
                                     .strikethrough(!isPlayable && !entry.isLocal, color: palette.dim(0.3))
                                     .lineLimit(1)
                                 Text(PlaylistRows.subtitleText(entry))
-                                    .foregroundStyle(isCurrent ? palette.onAccent.opacity(0.7) : palette.dim(isPlayable ? 0.38 : 0.22))
+                                    .foregroundStyle(isCurrent ? palette.onSelection.opacity(0.7) : palette.dim(isPlayable ? 0.38 : 0.22))
                                     .lineLimit(1)
                                 Spacer(minLength: 4)
                                 Text(entry.durationMs.map { timeString($0 / 1000) } ?? "—")
                                     .monospacedDigit()
-                                    .foregroundStyle(isCurrent ? palette.onAccent.opacity(0.75) : palette.dim(0.36))
+                                    .foregroundStyle(isCurrent ? palette.onSelection.opacity(0.75) : palette.dim(0.36))
                             }
                             .font(.system(size: 9, weight: isCurrent ? .bold : .medium, design: .monospaced))
                             .padding(.horizontal, 6)
                             .padding(.vertical, 3)
-                            .background(isCurrent ? palette.accent : Color.clear, in: RoundedRectangle(cornerRadius: 3))
+                            .background(isCurrent ? palette.selection : Color.clear, in: RoundedRectangle(cornerRadius: 3))
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)

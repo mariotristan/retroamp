@@ -45,9 +45,17 @@ struct ThemePalette: Equatable, Sendable {
     let warning: RGB
     /// Recessed display wells and bevel shadows.
     let well: RGB
+    var selectionTint: RGB? = nil
+    var successTint: RGB? = nil
+    var errorTint: RGB? = nil
+
+    var selection: RGB { selectionTint ?? accent }
+    var onSelection: RGB { selectionTint == nil ? onAccent : selection.contrastingText }
+    var success: RGB { successTint ?? accent }
+    var error: RGB { errorTint ?? warning }
 }
 
-enum RetroampTheme: String, CaseIterable, Identifiable, Sendable {
+enum BuiltInTheme: String, CaseIterable, Identifiable, Sendable {
     case classic
     case dracula
     case catppuccinMocha
@@ -56,14 +64,7 @@ enum RetroampTheme: String, CaseIterable, Identifiable, Sendable {
     case tokyoNight
     case oneDark
 
-    static let storageKey = "RetroampTheme"
-
     var id: String { rawValue }
-
-    /// Unknown or missing stored values fall back to the original look.
-    init(storedValue: String?) {
-        self = storedValue.flatMap(RetroampTheme.init(rawValue:)) ?? .classic
-    }
 
     var displayName: String {
         switch self {
@@ -130,6 +131,19 @@ extension ThemePalette {
 }
 
 extension RGB {
+    init(hexString: String) {
+        precondition(hexString.count == 7 && hexString.hasPrefix("#"), "Invalid catalog color")
+        guard let value = UInt32(hexString.dropFirst(), radix: 16) else {
+            preconditionFailure("Invalid catalog color")
+        }
+        self.init(value)
+    }
+
+    var contrastingText: RGB {
+        let black = RGB(0), white = RGB(0xFFFFFF)
+        return contrast(with: black) >= contrast(with: white) ? black : white
+    }
+
     func blended(_ alpha: Double, over background: RGB) -> RGB {
         let f = components, b = background.components
         func channel(_ x: Double, _ y: Double) -> UInt32 { UInt32(((x * alpha + y * (1 - alpha)) * 255).rounded()) }
@@ -161,6 +175,10 @@ struct Palette: Equatable {
     var text: Color { theme.text.color }
     var warning: Color { theme.warning.color }
     var well: Color { theme.well.color }
+    var selection: Color { theme.selection.color }
+    var onSelection: Color { theme.onSelection.color }
+    var success: Color { theme.success.color }
+    var error: Color { theme.error.color }
 
     var panelFill: LinearGradient {
         LinearGradient(colors: [theme.panelTop.color, theme.panelMid.color, theme.panelBottom.color],

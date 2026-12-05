@@ -202,7 +202,11 @@ import Testing
         let spotify = SimulatedSpotify()
         let controller = SpotifyController(scripting: spotify.fake, pollInterval: .milliseconds(10))
         let task = Task { await controller.startPolling() }
-        try await Task.sleep(for: .milliseconds(150))
+        defer { task.cancel() }
+        for _ in 0..<100 {
+            if spotify.fake.sources.current.filter({ $0 == SpotifyScripts.snapshot }).count >= 2 { break }
+            try await Task.sleep(for: .milliseconds(20))
+        }
         task.cancel()
         await task.value
         #expect(spotify.fake.sources.current.filter { $0 == SpotifyScripts.snapshot }.count >= 2)

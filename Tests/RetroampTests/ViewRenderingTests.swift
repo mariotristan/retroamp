@@ -74,6 +74,21 @@ final class RenderedView<Content: View> {
 
 @MainActor
 @Suite(.serialized) struct ViewRenderingTests {
+    @Test func allSignalStylesRenderLiveAndSilentData() async throws {
+        let light = try #require(RetroampTheme(rawValue: "terminal:light"))
+        for theme in [RetroampTheme.classic, light] {
+            for style in SignalStyle.allCases {
+                for live in [true, false] {
+                    let view = SignalVisualization(style: style, bands: [0, 0.25, 0.75, 1], isLive: live)
+                        .environment(\.palette, Palette(theme: theme.palette))
+                    let rendered = RenderedView(view, size: CGSize(width: 300, height: 70))
+                    await rendered.settle()
+                    rendered.close()
+                }
+            }
+        }
+    }
+
     func render(
         spotify: SpotifyController,
         visualizer: AudioVisualizerModel = AudioVisualizerModel(backend: FakeBackend()),
