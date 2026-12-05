@@ -52,6 +52,21 @@ code, pre { font-family: var(--mono); }
 }
 .nav nav a:hover { color: var(--accent); }
 
+.github-ribbon {
+  position: relative; isolation: isolate; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px; padding: 8px 18px 8px 26px;
+  margin-right: calc(-1 * clamp(16px, 4vw, 48px));
+  color: var(--on-accent); text-decoration: none;
+  font: 800 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+}
+.github-ribbon::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--accent); clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%);
+}
+.github-ribbon:hover::before { filter: brightness(1.1); }
+.github-ribbon:focus { outline: 2px solid var(--on-accent); outline-offset: -3px; }
+
 main { max-width: 1120px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 32px); }
 
 .hero { padding: clamp(48px, 9vw, 96px) 0 32px; text-align: center; }
@@ -146,4 +161,9 @@ pre code { background: none; padding: 0; }
 .footer img { display: inline-block; vertical-align: -4px; margin-right: 6px; }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (min-width: 641px) and (max-width: 900px) {
+  html { scroll-padding-top: 120px; }
+  .nav { flex-wrap: wrap; }
+  .nav nav { order: 1; width: 100%; }
+}
 @media (max-width: 640px) { .nav nav { display: none; } }
