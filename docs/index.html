@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retroamp: a retro deck for Spotify on your Mac</title>
+  <meta name="description" content="Retroamp is a compact, retro-styled macOS controller for the Spotify desktop app, with a live Spotify-only signal meter, your playlist on screen and seven color themes.">
+  <meta property="og:title" content="Retroamp: a retro deck for Spotify on your Mac">
+  <meta property="og:description" content="A compact, retro-styled macOS controller for Spotify Desktop with a live signal meter, your playlist and seven themes.">
+  <meta property="og:image" content="assets/retroamp-classic.jpg">
+  <link rel="icon" type="image/png" href="assets/retroamp-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="#top"><img src="assets/retroamp-icon.png" alt="" width="28" height="28"> RETROAMP</a>
+    <nav aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#screens">Screens</a>
+      <a href="#themes">Themes</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#install">Install</a>
+      <a href="#status">Status</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <p class="eyebrow">macOS · Swift · SwiftUI</p>
+      <h1>Your Spotify, on a <em>retro deck</em>.</h1>
+      <p class="lede">Retroamp is a small, dark, neon-green window that sits beside the Spotify app on your Mac. It shows what's playing, controls playback, lists the playlist you're in and draws a signal meter from Spotify's actual audio. It's all original artwork, with nothing faked on screen.</p>
+      <div class="actions">
+        <a class="button primary" href="#install">Build it on your Mac</a>
+        <a class="button" href="#screens">See the screens</a>
+      </div>
+      <figure class="hero-shot">
+        <img src="assets/retroamp-classic.jpg" width="1800" height="1224" alt="The Retroamp window in the Classic theme: a lime RETROAMP header, a player panel with transport buttons and a volume slider, a playlist-style track list with one row highlighted, and a SIGNAL panel reading SILENCE because Spotify is paused.">
+        <figcaption>A real window capture in the Classic theme, with Spotify paused. Song, artist and playlist names are blurred for privacy.</figcaption>
+      </figure>
+    </section>
+
+    <section id="features" class="section">
+      <p class="kicker">What you get</p>
+      <h2>Small window, <em>honest readouts</em>.</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Controls that really control</h3>
+          <p>Previous, play/pause, next and volume go straight to Spotify Desktop through its local AppleScript interface. Title, artist, position and play state update every two seconds. If Spotify isn't running or permission is missing, Retroamp says so instead of guessing.</p>
+        </article>
+        <article class="card">
+          <h3>Your playlist, on screen</h3>
+          <p>Connect the optional Spotify Web API and the track list shows the playlist you're playing from, with up to 1,000 rows and the current song highlighted. Albums, shows, artists and the queue are labeled as what they are, and are never passed off as a playlist.</p>
+        </article>
+        <article class="card">
+          <h3>Click a song to play it</h3>
+          <p>Click a row and Retroamp starts that song in the playlist, so playback carries on from there. With Premium it starts the exact row you clicked. Every click is checked afterwards, and if Spotify played something else, you're told.</p>
+        </article>
+        <article class="card">
+          <h3>A signal meter that's real</h3>
+          <p>The SIGNAL panel listens to <strong>only Spotify's audio</strong> through a macOS process tap and draws 16 frequency bands from 40 Hz to 16 kHz. When Spotify is paused, it reads SILENCE. It doesn't make up a light show.</p>
+        </article>
+        <article class="card">
+          <h3>Seven themes</h3>
+          <p>Classic neon green, or palettes inspired by Dracula, Catppuccin Mocha, Nord, Gruvbox Dark, Tokyo Night and One Dark. Each one is checked for readable contrast, and your choice is remembered.</p>
+        </article>
+        <article class="card">
+          <h3>Nothing leaves the Mac</h3>
+          <p>Audio is analyzed in memory and never recorded or sent anywhere. Web API sign-in uses PKCE with no client secret, and tokens live in your login Keychain.</p>
+        </article>
+      </div>
+      <dl class="stats">
+        <div><dt>7</dt><dd>color themes</dd></div>
+        <div><dt>16</dt><dd>live frequency bands</dd></div>
+        <div><dt>0</dt><dd>bytes of audio recorded</dd></div>
+        <div><dt>13+</dt><dd>macOS version (14.2+ for the meter)</dd></div>
+      </dl>
+    </section>
+
+    <section id="screens" class="section">
+      <p class="kicker">Screens</p>
+      <h2>Built to read <em>at a glance</em>.</h2>
+      <p class="section-lede">These are captures of the running app on a Mac: the window only, never the desktop. Song, artist, playlist and account names are blurred so no private listening data is published.</p>
+      <div class="shots">
+        <figure>
+          <img src="assets/retroamp-dracula.jpg" width="1200" height="816" loading="lazy" alt="Retroamp in the Dracula theme, with purple accents on dark gray panels.">
+          <figcaption><strong>Player.</strong> The now-playing title, the time and a progress bar sit above the transport buttons and the volume slider. LINK OK shows that Retroamp can reach Spotify.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/retroamp-catppuccinMocha.jpg" width="1200" height="816" loading="lazy" alt="Retroamp in the Catppuccin Mocha theme, with pastel green accents.">
+          <figcaption><strong>Track list.</strong> A PLAYLIST badge, REFRESH and WEB API buttons, numbered rows with durations, and the song that's playing highlighted.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="themes" class="section">
+      <p class="kicker">Themes</p>
+      <h2>Pick a palette. <em>Keep it readable.</em></h2>
+      <p class="section-lede">Choose from the <strong>THEME</strong> menu in the header or the <strong>Theme</strong> menu in the menu bar. Accent and warning text meet at least 4.5:1 contrast on every panel shade, and body text meets at least 7:1. Themes change only colors, never what a control does.</p>
+      <div class="theme-grid">
+        <figure><img src="assets/retroamp-classic.jpg" width="1800" height="1224" loading="lazy" alt="Classic theme: lime on near-black."><figcaption>Retroamp Classic <span>default</span></figcaption></figure>
+        <figure><img src="assets/retroamp-dracula.jpg" width="1200" height="816" loading="lazy" alt="Dracula theme: purple on charcoal."><figcaption>Dracula</figcaption></figure>
+        <figure><img src="assets/retroamp-catppuccinMocha.jpg" width="1200" height="816" loading="lazy" alt="Catppuccin Mocha theme: pastel green on deep navy."><figcaption>Catppuccin Mocha</figcaption></figure>
+        <figure><img src="assets/retroamp-nord.jpg" width="1200" height="816" loading="lazy" alt="Nord theme: frost blue on slate."><figcaption>Nord</figcaption></figure>
+        <figure><img src="assets/retroamp-gruvboxDark.jpg" width="1200" height="816" loading="lazy" alt="Gruvbox Dark theme: warm yellow on brown-black."><figcaption>Gruvbox Dark</figcaption></figure>
+        <figure><img src="assets/retroamp-tokyoNight.jpg" width="1200" height="816" loading="lazy" alt="Tokyo Night theme: blue on midnight."><figcaption>Tokyo Night</figcaption></figure>
+        <figure><img src="assets/retroamp-oneDark.jpg" width="1200" height="816" loading="lazy" alt="One Dark theme: green on gray-blue."><figcaption>One Dark</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="privacy" class="section">
+      <p class="kicker">Privacy and permissions</p>
+      <h2>You approve <em>every connection</em>.</h2>
+      <ul class="checks">
+        <li><strong>Controlling Spotify.</strong> macOS asks once whether Retroamp may control Spotify (Automation). Everything goes through the Spotify app on this Mac.</li>
+        <li><strong>The signal meter.</strong> macOS asks for audio-recording permission (<em>System Audio Recording Only</em>). The tap covers Spotify's processes only, doesn't change what you hear, and keeps samples in memory for analysis alone.</li>
+        <li><strong>The playlist (optional).</strong> You create your own Spotify developer app and paste its public Client ID. Sign-in uses PKCE in your browser, with a redirect back to <code>127.0.0.1</code>. Tokens are kept in the Keychain, and <strong>Disconnect</strong> removes them.</li>
+        <li><strong>Spotify's own rules.</strong> Spotify only lists the songs of playlists you own or collaborate on for apps in development mode. Other playlists show their name and count but no song list, and Retroamp explains why.</li>
+      </ul>
+    </section>
+
+    <section id="install" class="section">
+      <p class="kicker">Install</p>
+      <h2>Running in <em>a few minutes</em>.</h2>
+      <p class="section-lede">You need a Mac with macOS 13 or later (14.2 or later for the signal meter), the Spotify desktop app signed in, and Apple's Command Line Tools with Swift 6. There's no download yet: you build Retroamp from source, and the app isn't signed or notarized.</p>
+      <ol class="steps">
+        <li><strong>Get the source.</strong> The repository is private for now, so you need access to clone it.</li>
+        <li><strong>Build and open it.</strong> One script builds the Swift package, assembles <code>Retroamp.app</code> and opens it.</li>
+        <li><strong>Allow access</strong> when macOS asks about controlling Spotify and, for the meter, audio recording.</li>
+        <li><strong>Optional:</strong> click <strong>CONNECT…</strong> in the track list to add the Web API for playlists. The <a href="https://github.com/mariotristan/retroamp#playlist-track-list-optional-spotify-web-api">README</a> walks through the developer-app setup.</li>
+      </ol>
+      <pre><code>git clone https://github.com/mariotristan/retroamp.git
+cd retroamp
+./scripts/run-macos.sh</code></pre>
+    </section>
+
+    <section id="status" class="section">
+      <p class="kicker">Status</p>
+      <h2>What's been checked <em>for real</em>.</h2>
+      <p class="section-lede">Retroamp is an early version, 0.1. There's no automated test suite in the repository yet. Here's what has actually run on a Mac with a real Spotify account, and what hasn't.</p>
+      <div class="status-grid">
+        <div class="status ok">
+          <h3>Ran for real</h3>
+          <ul>
+            <li>Reading the current song and controlling Spotify Desktop.</li>
+            <li>The Spotify-only audio tap: a live meter while playing, SILENCE while paused.</li>
+            <li>Loading a large real playlist through the Web API, up to the 1,000-row limit.</li>
+            <li>Switching themes in the running app, and keeping the choice after a relaunch.</li>
+          </ul>
+        </div>
+        <div class="status pending">
+          <h3>Stand-ins only so far</h3>
+          <ul>
+            <li>Starting the exact row through the Web API with Premium: tested against a simulated Spotify server only.</li>
+            <li>Clicking a row in the window: the underlying “play in playlist” command has run against Spotify, but a real click on a row hasn't been tested.</li>
+            <li>iPhone and iPad: not built yet. Retroamp is Mac-only today.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><img src="assets/retroamp-icon.png" alt="" width="20" height="20"> Retroamp is an independent project, made with original artwork. It is not affiliated with, endorsed by or sponsored by Spotify or Winamp. Spotify is a trademark of Spotify AB.</p>
+    <p><a href="https://github.com/mariotristan/retroamp">Source on GitHub</a> (a private repository)</p>
+  </footer>
+</body>
+</html>
