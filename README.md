@@ -6,6 +6,7 @@ Retroamp is a compact, retro-inspired Spotify controller for macOS, built with S
 
 - macOS 13 or later
 - Swift 6 or later (Xcode Command Line Tools are sufficient to build)
+- Python 3 for bundle and packaging validation
 - Spotify Desktop for Mac, installed and signed in
 
 Retroamp controls the local Spotify Desktop app through macOS Apple Events; it does not use Spotify's Web API and does not need Spotify developer credentials or a separate Retroamp account. On first use, approve the macOS automation prompt allowing Retroamp to control Spotify. You can review this later in **System Settings → Privacy & Security → Automation**. Playback and volume controls require Spotify Desktop to be available.
@@ -100,6 +101,44 @@ The script builds the Swift package, assembles a local `.build/Retroamp.app` bun
 The app icon is original artwork drawn in code by `scripts/make-icon.swift`. Running `swift scripts/make-icon.swift` regenerates `Resources/AppIcon.icns` at every macOS icon size from 16×16 to 512×512@2x. The bundle script copies that file into the bundle's `Contents/Resources` folder.
 
 The app currently depends on Spotify's local AppleScript interface. Spotify must remain installed and signed in; this is a local desktop controller, not a remote Spotify Connect client. The UI polls playback state every two seconds.
+
+## macOS CI and distribution
+
+`.github/workflows/ci.yml` checks pull requests and pushes to `main`: workflow/shell lint, packaging-policy tests, the Swift suite with coverage, an **arm64 + x86_64 universal** release build, and a real unsigned installer whose extracted payload is compared byte-for-byte with the app. macOS policy tests also compile an original tiny C fixture and use an **ad-hoc** signature to verify Hardened Runtime and XML entitlement export; this is not Developer ID signing or notarization. CI does not install or launch the app, use signing secrets, or upload an unsigned installer for distribution.
+
+`.github/workflows/distribution.yml` has **only a manual `workflow_dispatch` trigger**, restricted to `main` and the **macos-distribution** GitHub environment. After this workflow is reviewed and separately merged, a maintainer can choose **Actions → macOS distribution → Run workflow**, select `main`, and supply a three-component numeric version (for example `0.2.0`) and a positive, monotonically increasing build number. Values update the generated bundle only, not the source plist. This produces downloadable Actions artifacts retained for 30 days; it does **not** create a tag, GitHub Release, Pages deployment, or merge. Download and redistribute the `.pkg` itself and its SHA-256 file.
+
+Before enabling distribution, create **Settings → Environments → macos-distribution**, require a trusted reviewer, prevent self-review, and restrict deployment branches to `main`. Protect `main` with review and CI requirements. Do not run signing from an unreviewed branch or a fork. An unconfigured environment alone does not provide approval protection.
+
+Use an Apple Developer Program team with valid **Developer ID Application** and **Developer ID Installer** certificates, each exported with its private key as a password-protected `.p12`. Configure these **environment secrets only through GitHub settings or another approved secret-management tool**, never source files, chat, or workflow inputs:
+
+| Environment secret | Value |
+|---|---|
+| `DEVELOPER_ID_APPLICATION_P12_BASE64` | Base64-encoded Application `.p12`, including its certificate chain |
+| `DEVELOPER_ID_APPLICATION_PASSWORD` | Application `.p12` export password |
+| `DEVELOPER_ID_APPLICATION_IDENTITY` | Exact `Developer ID Application: … (TEAMID)` identity |
+| `DEVELOPER_ID_INSTALLER_P12_BASE64` | Base64-encoded Installer `.p12`, including its certificate chain |
+| `DEVELOPER_ID_INSTALLER_PASSWORD` | Installer `.p12` export password |
+| `DEVELOPER_ID_INSTALLER_IDENTITY` | Exact `Developer ID Installer: … (TEAMID)` identity |
+| `APPLE_NOTARY_KEY_P8` | Contents of a team-level App Store Connect API private key authorized for notarization |
+| `APPLE_NOTARY_KEY_ID` | That API key's ID |
+| `APPLE_NOTARY_ISSUER_ID` | That team API key's issuer UUID (individual keys are not supported by this workflow) |
+
+Set the environment **variable** `APPLE_TEAM_ID` to the common ten-character Apple team ID. Both signing identities must belong to it. Secrets are exposed only to the signing step, after tests/build; certificates, passwords, private keys, keychains and notarization responses are never artifact uploads. Temporary private files have restrictive permissions, and the temporary signing keychain/files are removed on exit. No login/default keychain or global credential configuration is changed.
+
+The signing script enables Hardened Runtime and only the Apple Events/audio-input entitlements in `Resources/Retroamp.entitlements`; it does not enable App Sandbox, debugging, JIT, or library-validation bypasses. This preserves local Spotify automation, loopback OAuth and audio capture; users still approve macOS privacy permissions. The app is signed with **Developer ID Application**, ZIP-submitted with `notarytool`, required to return **Accepted**, stapled, and assessed by Gatekeeper. The already-stapled app is packaged for `/Applications/Retroamp.app` with a **Developer ID Installer** signature and secure timestamp. The installer is independently notarized and stapled. `codesign`, entitlement/team checks, `stapler validate`, `pkgutil --check-signature`, both Gatekeeper assessments and the extracted payload comparison must all pass before the package/checksum are uploaded. The installer has no custom scripts, does not relocate an existing app, and does not bundle Spotify or user settings.
+
+Local checks without credentials:
+
+```sh
+python3 -m unittest discover -s Tests/Packaging -p 'test_*.py'
+./scripts/build-macos-app.sh --universal
+./scripts/package-macos.sh --unsigned
+```
+
+These generate `.build/Retroamp.app` and a clearly named `*-unsigned.pkg` for inspection, not a notarized release. The existing `run-macos.sh` still builds/opens the native local bundle. A full signed/notarized result can only be verified after credentials, the protected environment and an authorized manual run exist; passing unsigned checks is not evidence of notarization.
+
+References: [Apple notarization requirements](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) and [custom notarization workflows](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow).
 
 ## Testing
 

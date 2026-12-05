@@ -1,0 +1,63 @@
+name: macOS distribution
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Marketing version: three numeric components (e.g. 0.2.0)'
+        required: true
+        type: string
+      build_number:
+        description: 'Positive, increasing CFBundleVersion'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-distribution
+  cancel-in-progress: false
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    timeout-minutes: 90
+    environment: macos-distribution
+    env:
+      RELEASE_VERSION: ${{ inputs.version }}
+      BUILD_NUMBER: ${{ inputs.build_number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test before giving any step signing credentials
+        run: |
+          ./scripts/test.sh
+          python3 -m unittest discover -s Tests/Packaging -p 'test_*.py'
+      - name: Build universal app with explicit version
+        run: ./scripts/build-macos-app.sh --universal "$RELEASE_VERSION" "$BUILD_NUMBER"
+      - name: Sign, notarize, staple and verify app and installer
+        id: distribute
+        env:
+          DEVELOPER_ID_APPLICATION_P12_BASE64: ${{ secrets.DEVELOPER_ID_APPLICATION_P12_BASE64 }}
+          DEVELOPER_ID_APPLICATION_PASSWORD: ${{ secrets.DEVELOPER_ID_APPLICATION_PASSWORD }}
+          DEVELOPER_ID_APPLICATION_IDENTITY: ${{ secrets.DEVELOPER_ID_APPLICATION_IDENTITY }}
+          DEVELOPER_ID_INSTALLER_P12_BASE64: ${{ secrets.DEVELOPER_ID_INSTALLER_P12_BASE64 }}
+          DEVELOPER_ID_INSTALLER_PASSWORD: ${{ secrets.DEVELOPER_ID_INSTALLER_PASSWORD }}
+          DEVELOPER_ID_INSTALLER_IDENTITY: ${{ secrets.DEVELOPER_ID_INSTALLER_IDENTITY }}
+          APPLE_NOTARY_KEY_P8: ${{ secrets.APPLE_NOTARY_KEY_P8 }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+        run: ./scripts/distribute-macos.sh
+      - name: Upload only verified distribution artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Retroamp-${{ inputs.version }}-macos-${{ inputs.build_number }}
+          path: |
+            ${{ steps.distribute.outputs.package }}
+            ${{ steps.distribute.outputs.checksum }}
+          if-no-files-found: error
+          retention-days: 30
