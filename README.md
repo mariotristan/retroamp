@@ -1,15 +1,40 @@
+<div align="center">
+
+<img src="docs/assets/retroamp-icon.png" alt="Retroamp app icon" width="96" height="96">
+
 # Retroamp
+
+[![macOS CI](https://github.com/mariotristan/retroamp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mariotristan/retroamp/actions/workflows/ci.yml) ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-000000?logo=apple&logoColor=white) ![Swift 6+](https://img.shields.io/badge/Swift-6%2B-F05138?logo=swift&logoColor=white) ![SwiftUI](https://img.shields.io/badge/SwiftUI-native-0A84FF?logo=swift&logoColor=white) ![Spotify desktop](https://img.shields.io/badge/Spotify-desktop%20controller-1DB954?logo=spotify&logoColor=white)
+
+<p align="center">
+  <a href="https://mariotristan.github.io/retroamp/"><img alt="Website" src="https://img.shields.io/badge/WEBSITE-open-3F51D8?style=for-the-badge&amp;logo=safari&amp;logoColor=white"></a>
+  <a href="https://github.com/mariotristan/retroamp/releases/latest"><img alt="Download the latest release" src="https://img.shields.io/github/v/release/mariotristan/retroamp?style=for-the-badge&amp;label=DOWNLOAD&amp;color=78C547&amp;logo=apple&amp;logoColor=white"></a>
+  <a href="#download-and-install"><img alt="Install guide" src="https://img.shields.io/badge/INSTALL-guide-263340?style=for-the-badge&amp;logo=gitbook&amp;logoColor=white"></a>
+</p>
+
+</div>
 
 Retroamp is a compact, retro-inspired Spotify controller for macOS, built with SwiftUI. It shows the current track, artist, album and playback position, and provides play/pause, previous/next and volume controls. The SIGNAL panel is a live level and frequency analyzer driven by Spotify's actual audio output. The TRACK LIST can show the playlist that's currently playing through the optional Spotify Web API connection described below. Queue browsing and EQ controls are not implemented. The artwork and panel styling are original; no Spotify artwork or Winamp assets are bundled.
 
 ## Requirements
 
 - macOS 13 or later
-- Swift 6 or later (Xcode Command Line Tools are sufficient to build)
-- Python 3 for bundle and packaging validation
 - Spotify Desktop for Mac, installed and signed in
 
 Retroamp controls the local Spotify Desktop app through macOS Apple Events; it does not use Spotify's Web API and does not need Spotify developer credentials or a separate Retroamp account. On first use, approve the macOS automation prompt allowing Retroamp to control Spotify. You can review this later in **System Settings → Privacy & Security → Automation**. Playback and volume controls require Spotify Desktop to be available.
+
+## Download and install
+
+Download the universal Apple Silicon and Intel app ZIP and its SHA-256 file from [GitHub Releases](https://github.com/mariotristan/retroamp/releases). No compiler is needed. The signal meter requires macOS 14.2 or later.
+
+**The current prebuilt app is ad-hoc signed only: it is not signed with an Apple Developer ID and is not notarized.** macOS Gatekeeper will warn or block it because Apple cannot verify the developer or scan it for malicious software. Only proceed if you trust this source and accept that risk.
+
+1. Download `Retroamp-0.1.0-macos-universal-unsigned.zip` and its `.sha256` file. In Terminal, run `cd ~/Downloads && shasum -a 256 -c Retroamp-0.1.0-macos-universal-unsigned.zip.sha256`. A matching checksum detects corruption, but does not independently authenticate the download.
+2. Open the ZIP in Finder and drag `Retroamp.app` to Applications.
+3. Try opening the app. If macOS blocks it and you still trust it, open **System Settings → Privacy & Security**, choose **Open Anyway** for Retroamp, and confirm. See [Apple's instructions](https://support.apple.com/en-us/102445). Do not disable Gatekeeper globally.
+4. Approve the Automation prompt for Spotify and, for the signal meter, the system-audio recording permission.
+
+You can alternatively build the app yourself as described below.
 
 ## Playlist track list (optional Spotify Web API)
 
@@ -92,6 +117,8 @@ The [product page](https://mariotristan.github.io/retroamp/) lives in `docs/`. I
 
 ## Build and run
 
+Building from source requires Swift 6 or later (Xcode Command Line Tools are sufficient) and Python 3 for bundle validation.
+
 ```sh
 ./scripts/run-macos.sh
 ```
@@ -136,7 +163,7 @@ python3 -m unittest discover -s Tests/Packaging -p 'test_*.py'
 ./scripts/package-macos.sh --unsigned
 ```
 
-These generate `.build/Retroamp.app` and a clearly named `*-unsigned.pkg` for inspection, not a notarized release. The existing `run-macos.sh` still builds/opens the native local bundle. A full signed/notarized result can only be verified after credentials, the protected environment and an authorized manual run exist; passing unsigned checks is not evidence of notarization.
+These generate `.build/Retroamp.app` and a clearly named `*-unsigned.pkg` for inspection, not a notarized release. The unsigned ZIP offered on GitHub Releases is a separate, explicitly unnotarized distribution. The existing `run-macos.sh` still builds/opens the native local bundle. A full signed/notarized result can only be verified after credentials, the protected environment and an authorized manual run exist; passing unsigned checks is not evidence of notarization.
 
 References: [Apple notarization requirements](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) and [custom notarization workflows](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow).
 

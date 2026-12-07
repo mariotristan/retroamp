@@ -31,7 +31,7 @@
       <h1>Your Spotify, on a <em>retro deck</em>.</h1>
       <p class="lede">Retroamp is a small, dark, neon-green window that sits beside the Spotify app on your Mac. In normal use it shows what's playing, controls playback, lists the playlist you're in and draws a signal meter from Spotify's actual audio. Its artwork is original.</p>
       <div class="actions">
-        <a class="button primary" href="#install">Build it on your Mac</a>
+        <a class="button primary" href="#install">Download for Mac</a>
         <a class="button" href="#screens">See the screens</a>
       </div>
       <figure class="hero-shot">
@@ -122,16 +122,15 @@
     <section id="install" class="section">
       <p class="kicker">Install</p>
       <h2>Running in <em>a few minutes</em>.</h2>
-      <p class="section-lede">You need a Mac with macOS 13 or later (14.2 or later for the signal meter), the Spotify desktop app signed in, and Apple's Command Line Tools with Swift 6. There's no download yet: you build Retroamp from source, and the app isn't signed or notarized.</p>
+      <p class="section-lede">Download the universal app for Apple Silicon and Intel Macs. It requires macOS 13 or later (14.2 or later for the signal meter) and Spotify Desktop signed in. No compiler is needed.</p>
+      <p><strong>Security warning:</strong> The prebuilt app is ad-hoc signed only, not signed with an Apple Developer ID or notarized. Gatekeeper will warn or block it because Apple cannot verify the developer or scan it for malicious software. Proceed only if you trust the source and accept that risk.</p>
       <ol class="steps">
-        <li><strong>Get the source.</strong> Clone the public repository.</li>
-        <li><strong>Build and open it.</strong> One script builds the Swift package, assembles <code>Retroamp.app</code> and opens it.</li>
+        <li><strong><a href="https://github.com/mariotristan/retroamp/releases">Download the app ZIP and SHA-256 file</a></strong> from GitHub Releases. Follow the <a href="https://github.com/mariotristan/retroamp#download-and-install">README checksum instructions</a> to check for download corruption.</li>
+        <li><strong>Install and open it.</strong> Unzip the app and move it to Applications. If macOS blocks it, review the warning and, only if you trust the app, choose <strong>Open Anyway</strong> in System Settings → Privacy &amp; Security. <a href="https://support.apple.com/en-us/102445">Apple's instructions</a> explain the warning.</li>
         <li><strong>Allow access</strong> when macOS asks about controlling Spotify and, for the meter, audio recording.</li>
         <li><strong>Optional:</strong> click <strong>CONNECT…</strong> in the track list to add the Web API for playlists. The <a href="https://github.com/mariotristan/retroamp#playlist-track-list-optional-spotify-web-api">README</a> walks through the developer-app setup.</li>
       </ol>
-      <pre><code>git clone https://github.com/mariotristan/retroamp.git
-cd retroamp
-./scripts/run-macos.sh</code></pre>
+      <p>Prefer building from source? The <a href="https://github.com/mariotristan/retroamp#build-and-run">build instructions</a> explain the required developer tools.</p>
     </section>
 
     <section id="status" class="section">
